@@ -1,4 +1,4 @@
-from sentinel.parser import parse_failed_login
+from sentinel.parser import parse_failed_login, parse_file
 
 def test_failed_login_invalid_user():
 	line = "Oct 11 14:10:01 server sshd[1201]: Failed password for invalid user admin from 192.168.1.50 port 50122 ssh2"
@@ -30,3 +30,11 @@ def test_accepted_login_returns_none():
 	result = parse_failed_login(line)
 
 	assert result is None
+
+
+def test_parse_file():
+	result = parse_file("samples/auth.log")
+
+	assert len(result) == 3
+
+	assert result[0]["username"] == "admin"
