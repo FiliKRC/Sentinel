@@ -1,6 +1,7 @@
 import argparse
 from sentinel.parser import parse_file
 from sentinel.detector import count_failed_logins, detect_brute_force
+import sys
 
 def main():
     parser = argparse.ArgumentParser()
@@ -10,7 +11,18 @@ def main():
 
     args = parser.parse_args()
 
-    events = parse_file(args.path)
+    if args.threshold <= 0:
+        parser.error("Threshold must be greater than zero")
+
+    try:
+        events = parse_file(args.path)
+    except FileNotFoundError:
+        print(f"Error: log file not found: {args.path}", file = sys.stderr)
+        sys.exit(1)
+    except PermissionError:
+        print(f"Error: permission denied: {args.path}", file = sys.stderr)
+        sys.exit(1)
+
     risultato = count_failed_logins(events)
     sospetti = detect_brute_force(events, args.threshold)
 

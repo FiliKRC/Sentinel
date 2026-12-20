@@ -38,3 +38,19 @@ def test_parse_file():
 	assert len(result) == 3
 
 	assert result[0]["username"] == "admin"
+
+def test_empty_line():
+	line = ""
+	assert parse_failed_login(line) is None
+
+def test_malformed_line():
+	line = "Corrupted log entry"
+	assert parse_failed_login(line) is None
+
+def test_missing_fields():
+	line = "Oct 11 14:10:01 server sshd[1201]: Failed password for root"
+	assert parse_failed_login(line) is None
+
+def test_invalid_port():
+	line = "Oct 11 14:10:01 server sshd[1201]: Failed password for root from 192.168.1.50 port abc ssh2"
+	assert parse_failed_login(line) is None

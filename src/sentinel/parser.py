@@ -1,4 +1,6 @@
 def parse_failed_login(line):
+	if ": " not in line:
+		return None
 
 	prefix, message = line.split(": ", 1)
 
@@ -7,18 +9,22 @@ def parse_failed_login(line):
 	
 	parts = message.split()
 
-	if "invalid user" in message:
-		username = parts[5]
-		invalid_user = True
-		ip = parts[7]
-		port = int(parts[9])
+	try:
+		if "invalid user" in message:
+			username = parts[5]
+			invalid_user = True
+			ip = parts[7]
+			port = int(parts[9])
 
-	else:
-		username = parts[3]
-		invalid_user = False
-		ip = parts[5]
-		port = int(parts[7])
-		
+		else:
+			username = parts[3]
+			invalid_user = False
+			ip = parts[5]
+			port = int(parts[7])
+
+	except (IndexError, ValueError):
+		return None
+
 
 	evento = {
 		  "event": "failed_login",
