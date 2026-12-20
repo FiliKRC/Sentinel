@@ -1,4 +1,5 @@
 from sentinel.parser import parse_failed_login, parse_file
+from datetime import datetime
 
 def test_failed_login_invalid_user():
 	line = "Oct 11 14:10:01 server sshd[1201]: Failed password for invalid user admin from 192.168.1.50 port 50122 ssh2"
@@ -53,4 +54,13 @@ def test_missing_fields():
 
 def test_invalid_port():
 	line = "Oct 11 14:10:01 server sshd[1201]: Failed password for root from 192.168.1.50 port abc ssh2"
+	assert parse_failed_login(line) is None
+
+def test_timestamp():
+	line = "Oct 11 14:10:01 server sshd[1201]: Failed password for invalid user admin from 192.168.1.50 port 50122 ssh2"
+	parse_failed_login(line)
+	assert datetime(2000, 10, 11, 14, 10, 1)
+
+def test_invalid_timestamp():
+	line = "Oct 45 14:10:01 server sshd[1201]: Failed password for root from 192.168.1.50 port 50122 ssh2"
 	assert parse_failed_login(line) is None

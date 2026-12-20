@@ -1,3 +1,5 @@
+from datetime import datetime
+
 def parse_failed_login(line):
 	if ": " not in line:
 		return None
@@ -22,16 +24,21 @@ def parse_failed_login(line):
 			ip = parts[5]
 			port = int(parts[7])
 
+		ppart = prefix.split()[:3]
+		timestamp_str = " ".join(ppart)
+		timestamp = datetime.strptime("2000 " + timestamp_str,
+		                              "%Y %b %d %H:%M:%S")
+
 	except (IndexError, ValueError):
 		return None
-
 
 	evento = {
 		  "event": "failed_login",
 		  "username": username,
 		  "invalid_user": invalid_user,
 		  "ip": ip,
-		  "port": port
+		  "port": port,
+		  "timestamp": timestamp
 		 }
 	
 	return evento
