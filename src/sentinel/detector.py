@@ -37,14 +37,35 @@ def group_timestamps_by_ip(events):
 
     return log_sosp
 
+def detect_brute_force_window(events, threshold = 5, window_seconds = 60):
+    sospetti = {}
+    grouped = group_timestamps_by_ip(events)
+
+    for ip, timestamps in grouped.items():
+        timestamps.sort()
+        left = 0
+
+        for right in range(len(timestamps)):
+            while (timestamps[right] - timestamps[left]).total_seconds() > window_seconds:
+                left += 1
+            count = right - left + 1
+
+            if count >= threshold:
+                if ip not in sospetti or count > sospetti[ip]:
+                    sospetti[ip] = count
+
+    return sospetti
+
 def main():
     events = parse_file("samples/auth.log")
     risultato = count_failed_logins(events)
     detect = detect_brute_force(events)
     sosp = group_timestamps_by_ip(events)
+    window = detect_brute_force_window(events, 2, 3)
     print(risultato)
     print(detect)
     print(sosp)
+    print(window)
 
 if __name__ == "__main__":
     main()
