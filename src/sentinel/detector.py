@@ -38,6 +38,9 @@ def group_timestamps_by_ip(events):
     return log_sosp
 
 def detect_brute_force_window(events, threshold = 5, window_seconds = 60):
+    if threshold <= 0 or window_seconds <= 0:
+        raise ValueError("Threshold and window seconds must be greater than zero")
+
     sospetti = {}
     grouped = group_timestamps_by_ip(events)
 
